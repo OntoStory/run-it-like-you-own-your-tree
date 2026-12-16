@@ -53,7 +53,8 @@ function ornament(parent, r, img, edge) {
   el('image', { href: img, x: -r, y: -r, width: r * 2, height: r * 2 }, g);
   return g;
 }
-const edgeFor = (color) => (color === 'white' ? '#C4CCCC' : '');
+// Fine outline, so white shows on white and black shows on the black band.
+const edgeFor = (color) => ({ white: '#C4CCCC', black: '#fff' })[color] || '';
 function setDrawing(id, img, color) {
   const g = nodes[id], b = byId[id];
   g.querySelector('.ornament')?.remove();
