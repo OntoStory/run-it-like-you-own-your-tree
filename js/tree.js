@@ -36,11 +36,18 @@ try {
 } catch { document.getElementById('qr').textContent = drawUrl; }
 
 // ---------- Rendering ----------
-// A guest's bauble, with the same cable, loop and cap as on the phone.
+// A guest's bauble; while hanging it has the same cable, loop and cap as on the phone.
 // Drawn around (0,0) = centre of the ball, r = its radius.
 const TOP = 2.15; // where the cable starts, in radii above the centre
-function ornament(parent, r, img, edge) {
+function ornament(parent, r, img, edge, hanging) {
   const g = el('g', { class: 'ornament' }, parent);
+  if (hanging) hanger(el('g', { class: 'hanger' }, g), r);
+  if (edge) el('circle', { r: r * 1.03, fill: edge }, g);
+  el('image', { href: img, x: -r, y: -r, width: r * 2, height: r * 2 }, g);
+  return g;
+}
+// Cable, loop and cap: only while the bauble hangs, they fade once it is on the tree.
+function hanger(g, r) {
   el('path', { d: `M0 ${-TOP * r}V${-1.5 * r}`, stroke: COLORS.orange, 'stroke-width': r * 0.05, fill: 'none', 'stroke-linecap': 'round' }, g);
   const loop = `M${-0.17 * r} ${-1.2 * r}V${-1.36 * r}A${0.17 * r} ${0.17 * r} 0 0 1 ${0.17 * r} ${-1.36 * r}V${-1.2 * r}`;
   const cap = { x: -0.25 * r, y: -1.23 * r, width: 0.5 * r, height: 0.3 * r, rx: 0.03 * r };
@@ -49,9 +56,6 @@ function ornament(parent, r, img, edge) {
   el('rect', { ...cap, fill: '#fff', stroke: '#fff', 'stroke-width': r * 0.08 }, g);
   el('path', { d: loop, stroke: '#000', 'stroke-width': r * 0.065, fill: 'none' }, g);
   el('rect', { ...cap, fill: '#000' }, g);
-  if (edge) el('circle', { r: r * 1.03, fill: edge }, g);
-  el('image', { href: img, x: -r, y: -r, width: r * 2, height: r * 2 }, g);
-  return g;
 }
 // Fine outline, so white shows on white and black shows on the black band.
 const edgeFor = (color) => ({ white: '#C4CCCC', black: '#fff' })[color] || '';
@@ -60,8 +64,8 @@ function setDrawing(id, img, color) {
   g.querySelector('.ornament')?.remove();
   if (img) ornament(g, b.r, img, edgeFor(color));
 }
-function updateCount() {
-  const n = document.querySelectorAll('.baubles .ornament').length; // what the room can see
+function updateCount(landing = 0) {
+  const n = document.querySelectorAll('.baubles .ornament').length + landing; // what the room can see
   document.getElementById('filled').textContent = n;
   document.getElementById('total').textContent = SLOTS.length;
   document.getElementById('bar').style.transform = `scaleX(${n / SLOTS.length})`;
@@ -118,7 +122,7 @@ async function arrive(id, data) {
 
   const S = SHOW.r / b.r, time = 4800 * pace;
   const flyer = el('g', { class: 'anim' }, fx);
-  const hung = ornament(flyer, b.r, data.img, edgeFor(data.color) || '#fff');
+  const hung = ornament(flyer, b.r, data.img, edgeFor(data.color) || '#fff', true);
   hung.classList.add('anim');
 
   // It hangs from its cable: a small, calm swing around the top of the cable.
@@ -144,9 +148,15 @@ async function arrive(id, data) {
     { offset: 1, transform: T(b.x, b.y, 1), opacity: 1 },
   ], { duration: time, fill: 'forwards' }).finished;
 
+  burst(b);
+  updateCount(1);
+  // On the tree now: cable and cap lift off softly, only the bauble stays.
+  await hung.querySelector('.hanger').animate([
+    { opacity: 1, transform: 'translateY(0)' },
+    { opacity: 0, transform: `translateY(${-0.35 * b.r}px)` },
+  ], { duration: 800, easing: 'ease-in-out', fill: 'forwards' }).finished;
   setDrawing(id, data.img, data.color);
   flyer.remove();
-  burst(b);
   updateCount();
   await wait(400 * pace);
 }
