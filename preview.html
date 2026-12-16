@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run it like you own your tree · Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #000; --muted: #5d6163; --bg: #E9EEEE; --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Montserrat, system-ui, sans-serif; color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+  header { max-width: 1440px; margin: 0 auto; padding: 32px 32px 0; display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-top: 6px; }
+  .intro { font-size: 15px; line-height: 1.5; color: var(--muted); margin-top: 6px; max-width: 62ch; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .actions a, .actions button {
+    font: inherit; font-size: 13px; font-weight: 600; text-decoration: none; color: var(--ink); cursor: pointer;
+    height: 38px; padding: 0 14px; border-radius: 10px; border: 0; background: #fff; box-shadow: inset 0 0 0 1px #D9DEE0;
+    display: inline-flex; align-items: center; transition: transform 160ms var(--ease-out), box-shadow 160ms ease;
+  }
+  .actions a:active, .actions button:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) { .actions a:hover, .actions button:hover { box-shadow: inset 0 0 0 1px var(--ink); } }
+
+  main { max-width: 1440px; margin: 0 auto; padding: 28px 32px 40px; display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center; }
+  figure { display: grid; gap: 12px; }
+  figcaption { font-size: 13px; font-weight: 600; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  figcaption b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 11px; }
+
+  .screen { background: #111; border-radius: 18px; padding: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 24px 48px -24px rgba(0,0,0,.35); }
+  .screen iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 6px; background: #fff; }
+  .phone { width: 340px; height: 700px; background: #111; border-radius: 52px; padding: 12px; position: relative; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 24px 48px -24px rgba(0,0,0,.35); }
+  .phone::before { content: ""; position: absolute; top: 22px; left: 50%; translate: -50% 0; width: 96px; height: 26px; background: #111; border-radius: 20px; z-index: 1; }
+  .phone iframe { width: 100%; height: 100%; border: 0; border-radius: 40px; background: #fff; display: block; }
+
+
+  @media (max-width: 1100px) {
+    main { grid-template-columns: 1fr; justify-items: center; }
+    main figure:first-child { width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Run it like you own your tree</h1>
+      <p class="intro">Draw on the phone on the right and tap “Hang it on the tree”. It appears big on the screen, then floats onto the tree.</p>
+    </div>
+    <div class="actions">
+      <button id="sample" type="button">Add sample baubles</button>
+      <button id="reset" type="button">Empty the tree</button>
+      <a href="index.html" target="_blank" rel="noopener">Open big screen ↗</a>
+      <a href="draw.html" target="_blank" rel="noopener">Open phone page ↗</a>
+    </div>
+  </header>
+
+  <main>
+    <figure>
+      <figcaption><b>1</b> Big screen · projector or TV, 16:9</figcaption>
+      <div class="screen"><iframe src="index.html" title="Big screen with the Christmas tree"></iframe></div>
+    </figure>
+    <figure>
+      <figcaption><b>2</b> Guest's phone · opened from the QR code</figcaption>
+      <div class="phone"><iframe id="phone" src="draw.html?mock" title="Phone drawing page"></iframe></div>
+    </figure>
+  </main>
+
+
+<script type="module">
+  import { ORDER, Store, COLORS, PENS } from './js/shared.js';
+
+  // Sample drawings so the tree can be seen half decorated.
+  function sample(color) {
+    const px = 384, c = document.createElement('canvas'); c.width = c.height = px;
+    const x = c.getContext('2d');
+    x.beginPath(); x.arc(px/2, px/2, px/2, 0, Math.PI*2); x.clip();
+    x.fillStyle = COLORS[color]; x.fillRect(0, 0, px, px);
+    const pens = PENS[color], pick = () => COLORS[pens[Math.floor(Math.random()*pens.length)]];
+    x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = 16;
+    const kind = Math.floor(Math.random()*4);
+    if (kind === 0) { for (let i = 0; i < 4; i++) { x.strokeStyle = pick(); x.beginPath(); for (let k = 0; k <= 8; k++) x.lineTo(k*px/8, 70 + i*80 + (k%2 ? -22 : 22)); x.stroke(); } }
+    if (kind === 1) { for (let i = 0; i < 26; i++) { x.fillStyle = pick(); x.beginPath(); x.arc(Math.random()*px, Math.random()*px, 10 + Math.random()*16, 0, Math.PI*2); x.fill(); } }
+    if (kind === 2) { x.strokeStyle = pick(); x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI/2 + i*Math.PI/5, r = i%2 ? 50 : 125; x.lineTo(px/2 + r*Math.cos(a), px/2 + r*Math.sin(a)); } x.closePath(); x.stroke(); }
+    if (kind === 3) { x.strokeStyle = pick(); x.beginPath(); x.arc(px/2-45, px/2-30, 18, 0, 7); x.stroke(); x.beginPath(); x.arc(px/2+45, px/2-30, 18, 0, 7); x.stroke(); x.beginPath(); x.arc(px/2, px/2+10, 90, 0.2*Math.PI, 0.8*Math.PI); x.stroke(); }
+    return c.toDataURL('image/png');
+  }
+
+  document.getElementById('sample').addEventListener('click', () => {
+    const s = Store.state();
+    const free = ORDER.filter(b => !s.filled[b.id] && !s.reserved[b.id]).slice(0, 3);
+    free.forEach((b, i) => setTimeout(() => { const c = Object.keys(PENS)[Math.floor(Math.random()*4)]; Store.hang(b.id, sample(c), ['Anna', 'Jonas', 'Mia', 'Lukas', ''][Math.floor(Math.random()*5)], c); }, i * 300));
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    Store.reset();
+    document.getElementById('phone').contentWindow.location.reload();
+  });
+</script>
+</body>
+</html>

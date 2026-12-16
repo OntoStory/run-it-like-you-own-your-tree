@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Run it like you own your tree · Draw your wish</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/draw.css">
+</head>
+<body>
+<header class="brand">
+  <img src="img/logo.webp" alt="Run it like you own it">
+</header>
+<div class="app" id="app" data-view="draw">
+
+  <!-- 1. Draw -->
+  <section class="view view-draw" aria-labelledby="t-draw">
+    <header class="head">
+      <h1 id="t-draw"></h1>
+      <div class="tints" id="tints" role="radiogroup" aria-label="Bauble colour"></div>
+    </header>
+
+    <div class="ornament" id="ornament">
+      <span class="string" aria-hidden="true"></span>
+      <span class="cap" aria-hidden="true"></span>
+      <div class="ball" id="ball">
+        <canvas id="pad" aria-label="Drawing area. Draw with your finger."></canvas>
+        <p class="hint" id="hint" aria-hidden="true">Draw here</p>
+      </div>
+    </div>
+
+    <div class="tools" role="toolbar" aria-label="Drawing tools">
+      <div class="pens" id="pens" role="radiogroup" aria-label="Pen colour"></div>
+      <span class="sep" aria-hidden="true"></span>
+      <button class="tool" id="size" type="button" aria-label="Pen size: thin" data-size="thin">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="dot" cx="12" cy="12" r="3"/></svg>
+      </button>
+      <button class="tool" id="undo" type="button" aria-label="Undo" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      </button>
+      <button class="tool" id="clear" type="button" aria-label="Clear drawing" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>
+      </button>
+    </div>
+
+    <label class="sign">
+      <input id="name" type="text" maxlength="24" autocomplete="given-name" placeholder="Your first name (optional)" aria-label="Your first name (optional)" enterkeyhint="done">
+    </label>
+
+    <div class="cta">
+      <button class="btn primary" id="send" type="button" disabled>
+        <span class="label">Draw something first</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 2. Done -->
+  <section class="view view-done" aria-labelledby="t-done" aria-live="polite">
+    <div class="done-art">
+      <span class="string short" aria-hidden="true"></span>
+      <span class="cap small" aria-hidden="true"></span>
+      <img id="preview" alt="Your bauble">
+    </div>
+    <h1 id="t-done">Your wish is on the tree!</h1>
+    <p class="sub">Look at the big screen. Your bauble is landing right now and glows for a moment so you can find it.</p>
+    <button class="btn secondary" id="again" type="button">Draw another bauble</button>
+  </section>
+
+  <!-- 3. Tree full -->
+  <section class="view view-full" aria-labelledby="t-full">
+    <h1 id="t-full">The tree is full</h1>
+    <p class="sub">Every bauble has been decorated. Thank you, and merry Christmas!</p>
+  </section>
+</div>
+<script type="module" src="js/draw.js"></script>
+</body>
+</html>

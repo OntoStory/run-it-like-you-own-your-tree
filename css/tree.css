@@ -1,0 +1,71 @@
+:root {
+  --orange: #FFA500;
+  --ink: #000;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: #fff; overflow: hidden; }
+body { display: grid; place-items: center; font-family: Montserrat, system-ui, sans-serif; color: var(--ink); }
+
+/* The stage keeps the 16:9 artwork and scales everything inside it. */
+.stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  isolation: isolate;
+  background: #fff;
+  overflow: hidden;
+}
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- Big kinetic title, on both sides of the tree ---------- */
+.title {
+  position: absolute; left: 2.2cqw; top: 1.6cqw; width: 59.4cqw;
+  display: grid; grid-template-columns: 16.6cqw 25cqw; column-gap: 17.4cqw;
+  color: #fff; mix-blend-mode: difference;   /* black on white, white on the black band */
+  font-size: 5.3cqw; font-weight: 800; line-height: 1; letter-spacing: -0.045em;
+  pointer-events: none; user-select: none;
+}
+.title.big { font-size: 6.2cqw; }
+.title .cell { min-width: 0; height: 1.06em; display: flex; align-items: flex-end; }
+.title .line { overflow: hidden; white-space: nowrap; padding: 0.02em 0.03em 0.2em; margin-bottom: -0.16em; max-width: 100%; }
+.title .ch { display: inline-block; will-change: transform; }
+.title .sp { display: inline-block; width: 0.26em; }
+
+/* ---------- Logo, exactly where the layout has it ---------- */
+.logo { position: absolute; left: 61.776%; top: 5.815%; width: 30.87%; height: auto; display: block; }
+
+/* ---------- Idle life ---------- */
+.specks-0 { animation: drift 38s ease-in-out infinite alternate; }
+.specks-1 { animation: drift 52s ease-in-out infinite alternate-reverse; }
+@keyframes drift { to { transform: translate(30px, -22px); } }
+.star { transform-box: fill-box; transform-origin: 50% 56%; animation: sway 6s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg) scale(1.04); } }
+.inner { transform-box: fill-box; transform-origin: center; }
+.anim { transform-box: view-box; transform-origin: 0 0; }
+
+/* ---------- QR card ---------- */
+.qr-card {
+  position: absolute; right: 2.6%; bottom: 4.2%; width: 35.4%;
+  display: grid; grid-template-columns: 1fr 17cqw; gap: 1.5cqw;
+  padding: 1.2cqw; background: #fff; border: 0.21cqw solid var(--ink);
+}
+.card-text { display: flex; flex-direction: column; min-width: 0; }
+.eyebrow { font-size: 0.8cqw; font-weight: 600; display: flex; align-items: center; gap: 0.5cqw; }
+.live { width: 0.6cqw; height: 0.6cqw; border-radius: 50%; background: #C9CFD1; transition: background-color 300ms ease; }
+.live[data-status="live"] { background: #2DB928; }
+.qr { width: 100%; aspect-ratio: 1; }
+.qr svg { width: 100%; height: 100%; display: block; }
+.qr-card h1 { font-size: 1.42cqw; font-weight: 700; line-height: 1.18; letter-spacing: -0.015em; margin-top: 0.7cqw; text-wrap: balance; }
+.steps { list-style: none; padding: 0; display: grid; gap: 0.5cqw; margin-top: 1.1cqw; }
+.steps li { display: flex; align-items: center; gap: 0.6cqw; font-size: 0.95cqw; font-weight: 600; }
+.steps b { width: 1.6cqw; height: 1.6cqw; border-radius: 50%; background: var(--orange); display: grid; place-items: center; font-size: 0.82cqw; font-weight: 700; flex: none; }
+.count { margin-top: auto; }
+.count p { font-size: 0.8cqw; margin-top: 0.4cqw; font-variant-numeric: tabular-nums; }
+.bar { height: 0.36cqw; background: #E9EEEE; overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--orange); transform-origin: left; transform: scaleX(0); transition: transform 900ms var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  .specks, .star { animation: none; }
+}

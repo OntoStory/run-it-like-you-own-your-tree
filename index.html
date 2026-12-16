@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run it like you own your tree</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tree.css">
+</head>
+<body>
+  <main class="stage">
+    <svg id="bg" class="layer" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+    <div class="title" id="title"></div>
+    <img class="logo" id="logo" src="img/logo.webp" alt="Run it like you own it">
+    <svg id="scene" class="layer" viewBox="0 0 1920 1080" role="img" aria-label="Christmas trees decorated by guests"></svg>
+
+    <aside class="qr-card" aria-label="Join in">
+      <div class="card-text">
+        <p class="eyebrow"><span class="live" id="live" data-status="connecting" title="Connection for phones"></span>Scan with your phone</p>
+        <h1 id="card-title"></h1>
+        <ol class="steps">
+          <li><b>1</b><span>Scan the code</span></li>
+          <li><b>2</b><span>Draw your wish</span></li>
+          <li><b>3</b><span>Watch it land</span></li>
+        </ol>
+        <div class="count">
+          <div class="bar"><span id="bar"></span></div>
+          <p><strong id="filled">0</strong> of <span id="total">0</span> baubles hung</p>
+        </div>
+      </div>
+      <div class="qr" id="qr" aria-hidden="true"></div>
+    </aside>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script type="module" src="js/tree.js"></script>
+</body>
+</html>
