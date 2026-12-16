@@ -1,4 +1,4 @@
-import { COLORS, PENS, QUESTION, SLOTS, Store, sendToScreen } from './shared.js';
+import { COLORS, PENS, SLOTS, Store, sendToScreen } from './shared.js';
 
 // Opened from the big screen's QR code: send through the relay to that screen.
 // Without ?t= (e.g. inside the prototype page) it works locally in this browser.
@@ -12,7 +12,6 @@ if (new URLSearchParams(location.search).has('mock')) document.body.classList.ad
 const SIZES = { thin: 0.022, thick: 0.055 }; // stroke width as a share of the bauble diameter
 const NAMES = { orange: 'Orange', white: 'White', black: 'Black', grey: 'Grey' };
 const TINTS = Object.keys(NAMES);
-$('t-draw').textContent = QUESTION;
 
 // One random id per phone, so nobody's only bauble is replaced when the tree is full.
 let me = localStorage.getItem('riyo-guest');
@@ -153,7 +152,7 @@ btnSize.addEventListener('click', () => {
 function sync() {
   const has = strokes.length > 0;
   btnSend.disabled = !has;
-  btnSend.querySelector('.label').textContent = has ? 'Hang it on the tree' : 'Draw something first';
+  btnSend.querySelector('.label').textContent = has ? 'Hang it on the tree' : 'Draw or write first';
   btnUndo.disabled = !has && !cleared;
   btnClear.disabled = !has;
   if (!has && !cleared) hint.classList.remove('gone');

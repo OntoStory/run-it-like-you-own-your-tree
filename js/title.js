@@ -3,8 +3,8 @@
 // Letters rise from behind an invisible line, hold, then slide out upwards.
 
 export const PHRASES = [
-  { cols: [['What', 'is your', 'wish', 'for'], ['“Run it', 'like you', 'own it”', 'for 2027?']], hold: 13000, question: true },
-  { cols: [['Draw', 'it.'], ['Hang', 'it.']], hold: 3500 },
+  { cols: [['What', 'is your', 'wish'], ['', '', 'for 2027?']], hold: 13000, question: true },
+  { cols: [['Draw', 'or', 'write'], ['', '', 'your wish']], hold: 3500 },
 ];
 
 const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
@@ -39,7 +39,7 @@ export function createTitle(root, { onQuestion } = {}) {
         if (over > 1) line.style.fontSize = (0.98 / over).toFixed(3) + 'em';
       });
     });
-    root.setAttribute('aria-label', cols.flat().join(' '));
+    root.setAttribute('aria-label', cols.flat().filter(Boolean).join(' '));
   }
 
   function enter() {

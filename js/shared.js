@@ -18,8 +18,8 @@ export const PENS = {
   white: ['black', 'orange', 'green'],
 };
 
-// The exact question, used on the big screen card and on the phone.
-export const QUESTION = 'What is your wish for “Run it like you own it” for 2027?';
+// The question on the big screen.
+export const QUESTION = 'What is your wish for 2027?';
 
 // Every bauble from the artwork (1920 x 1080): colour, x, y, radius.
 // Every one can be taken by a guest, so there is room for 32 people.
