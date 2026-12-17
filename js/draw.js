@@ -1,6 +1,6 @@
-import { COLORS, PENS, SLOTS, Store, sendToScreen } from './shared.js';
+import { COLORS, PENS, SLOTS, Store, sendToScreen, newKey } from './shared.js';
 
-// Opened from the big screen's QR code: send through the relay to that screen.
+// Opened from the big screen's QR code: send through the database to that screen.
 // Without ?t= (e.g. inside the prototype page) it works locally in this browser.
 const TOPIC = new URLSearchParams(location.search).get('t');
 
@@ -17,7 +17,7 @@ const TINTS = Object.keys(NAMES);
 let me = localStorage.getItem('riyo-guest');
 if (!me) { me = Math.random().toString(36).slice(2, 12); localStorage.setItem('riyo-guest', me); }
 
-let tint = null, slot = null, strokes = [], cleared = null, pen = null, size = 'thin', current = null, sent = false;
+let tint = null, slot = null, strokes = [], cleared = null, pen = null, size = 'thin', current = null, sent = false, sendKey = '', lastImg = '';
 
 // ---------- Setup ----------
 function start() {
@@ -170,9 +170,9 @@ function exportImage() {
 }
 
 // Busy network (everyone sending at once): try again by itself before asking the guest.
-async function sendWithRetry(blob, meta) {
+async function sendWithRetry(drawing) {
   for (let i = 0; ; i++) {
-    try { return await sendToScreen(TOPIC, blob, meta); }
+    try { return await sendToScreen(TOPIC, drawing); }
     catch (err) { if (i === 2) throw err; await new Promise(r => setTimeout(r, 1200 * (i + 1) + Math.random() * 800)); }
   }
 }
@@ -180,7 +180,9 @@ async function sendWithRetry(blob, meta) {
 btnSend.addEventListener('click', async () => {
   if (!strokes.length || sent) return;
   sent = true;
-  const img = exportImage(), name = $('name').value.trim();
+  const img = exportImage();
+  if (img !== lastImg) { lastImg = img; sendKey = newKey(); } // same drawing again = same key
+  const name = $('name').value.trim();
   sessionStorage.setItem('riyo-name', name);
   navigator.vibrate?.(12);
 
@@ -189,9 +191,8 @@ btnSend.addEventListener('click', async () => {
     label.textContent = 'Sending…';
     btnSend.disabled = true;
     try {
-      const blob = await (await fetch(img)).blob();
       await Promise.all([
-        sendWithRetry(blob, { name, color: tint, by: me }),
+        sendWithRetry({ key: sendKey, img, name, color: tint, by: me }),
         new Promise(r => setTimeout(r, 300)),
       ]);
     } catch (err) {
@@ -207,6 +208,7 @@ btnSend.addEventListener('click', async () => {
     await new Promise(r => setTimeout(r, 650));
     Store.hang(slot.id, img, name, tint);
   }
+  lastImg = ''; // it is hanging: the next one is a new bauble
   $('preview').src = img;
   $('preview').dataset.color = tint;
   app.dataset.view = 'done';

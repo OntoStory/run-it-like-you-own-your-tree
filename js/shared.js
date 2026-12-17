@@ -49,12 +49,27 @@ export const ORDER = [
   ...SLOTS.filter(b => !BIG_TREE(b)).sort(rowThenSize),
 ];
 
-// ---------- Phone -> big screen relay (prototype) ----------
-// ntfy.sh is a free public message relay: no account needed. Each big screen
-// gets its own random channel name, carried in the QR code (?t=...).
-// Drawings sent this way are kept by ntfy.sh for a few hours. For the real
-// event this is replaced by our own backend (e.g. Supabase).
-const RELAY = 'https://ntfy.sh';
+// ---------- Phone -> big screen, through our own Supabase database ----------
+// Each big screen has its own random channel name, carried in the QR code (?t=...).
+// The key below is the public one, made for web pages. It only allows the three
+// functions in supabase/setup.sql: send a drawing, and read one's own channel.
+const DB = 'https://uunqnwljypmpbqbqfdyc.supabase.co/rest/v1/rpc/';
+const DB_KEY = 'sb_publishable_tt4-gczsj2sngKKUFMTyvg_NHAsosPo';
+
+async function call(fn, args) {
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15000);
+  try {
+    const res = await fetch(DB + fn, {
+      method: 'POST',
+      headers: { apikey: DB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args),
+      signal: stop.signal,
+    });
+    const text = await res.text();
+    if (!res.ok) throw new Error(`Database answered ${res.status} ${text.slice(0, 200)}`);
+    return text ? JSON.parse(text) : null;
+  } finally { clearTimeout(timer); }
+}
 
 export function screenTopic() {
   let t = localStorage.getItem('riyo-topic');
@@ -65,44 +80,36 @@ export function screenTopic() {
   return t;
 }
 
-export async function sendToScreen(topic, blob, meta) {
-  const res = await fetch(`${RELAY}/${encodeURIComponent(topic)}`, {
-    method: 'PUT',
-    body: blob,
-    headers: { Filename: 'bauble.png', Message: encodeURIComponent(JSON.stringify(meta)) },
-  });
-  if (!res.ok) throw new Error('Relay answered ' + res.status);
+// `key` names this one drawing, so a retry can never hang it twice.
+export const sendToScreen = (topic, { key, img, name, color, by }) =>
+  call('send_bauble', { p_key: key, p_topic: topic, p_img: img, p_name: name || '', p_color: color, p_guest: by || '' });
+
+export function newKey() {
+  const h = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+  return h.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
 }
 
+// Asks every 1.5 seconds which drawings are there and fetches the new ones.
+// After a reload or a lost connection it simply picks up what it has not shown yet.
 export function listenForBaubles(topic, onBauble, onStatus) {
   // Shared between screens in the same browser, so a drawing is placed only once.
-  const seenList = () => JSON.parse(localStorage.getItem('riyo-seen') || '[]');
-  const seen = { has: (id) => seenList().includes(id) };
-  const remember = (id) => localStorage.setItem('riyo-seen', JSON.stringify([...seenList(), id].slice(-200)));
-  // since=30m catches drawings sent while the screen was reloading.
-  const es = new EventSource(`${RELAY}/${encodeURIComponent(topic)}/sse?since=30m`);
-  es.onopen = () => onStatus?.('live');
-  es.onerror = () => onStatus?.('reconnecting');
-  es.onmessage = async (e) => {
-    let m; try { m = JSON.parse(e.data); } catch { return; }
-    if (m.event !== 'message' || !m.attachment || seen.has(m.id)) return;
-    remember(m.id);
-    let meta = {};
-    try { meta = JSON.parse(decodeURIComponent(m.message || '')); } catch {}
-    let img = m.attachment.url;
-    // Keep a copy so the tree survives a reload after the relay forgets it.
-    for (let i = 0; i < 4; i++) {
-      try {
-        const res = await fetch(m.attachment.url);
-        if (!res.ok) throw new Error('Relay answered ' + res.status);
-        const blob = await res.blob();
-        img = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); });
-        break;
-      } catch { await new Promise(r => setTimeout(r, 1500 * (i + 1))); }
-    }
-    onBauble({ img, name: meta.name, color: meta.color, by: meta.by });
-  };
-  return es;
+  const seen = () => JSON.parse(localStorage.getItem('riyo-seen') || '[]');
+  (async function poll() {
+    try {
+      const ids = await call('list_baubles', { p_topic: topic });
+      onStatus?.('live');
+      const known = new Set(seen());
+      for (const id of ids) {
+        if (known.has('db' + id)) continue;
+        const [b] = await call('get_bauble', { p_topic: topic, p_id: id });
+        const now = seen();
+        if (!b || now.includes('db' + id)) continue;
+        localStorage.setItem('riyo-seen', JSON.stringify([...now, 'db' + id].slice(-2000)));
+        onBauble({ img: b.img, name: b.name, color: b.color, by: b.guest });
+      }
+    } catch (err) { console.warn(err); onStatus?.('reconnecting'); }
+    setTimeout(poll, 1500);
+  })();
 }
 
 const KEY = 'riyo-tree-v1';

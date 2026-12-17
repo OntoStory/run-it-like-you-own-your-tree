@@ -19,22 +19,27 @@ body { display: grid; place-items: center; font-family: Montserrat, system-ui, s
 }
 .layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-/* ---------- Big kinetic title, on both sides of the tree ---------- */
+/* ---------- Big kinetic title, one block beside the tree ---------- */
 .title {
-  position: absolute; left: 2.2cqw; top: 1.6cqw; width: 59.4cqw;
-  display: grid; grid-template-columns: 16.6cqw 25cqw; column-gap: 17.4cqw;
+  position: absolute; left: 32.4cqw; top: 2.9cqw; width: 34cqw;
   color: #fff; mix-blend-mode: difference;   /* black on white, white on the black band */
-  font-size: 5.3cqw; font-weight: 800; line-height: 1; letter-spacing: -0.045em;
+  font-size: 7.1cqw; font-weight: 800; line-height: 1; letter-spacing: -0.045em;
   pointer-events: none; user-select: none;
 }
-.title.big { font-size: 6.2cqw; }
 .title .cell { min-width: 0; height: 1.06em; display: flex; align-items: flex-end; }
 .title .line { overflow: hidden; white-space: nowrap; padding: 0.02em 0.03em 0.2em; margin-bottom: -0.16em; max-width: 100%; }
 .title .ch { display: inline-block; will-change: transform; }
 .title .sp { display: inline-block; width: 0.26em; }
 
-/* ---------- Logo, exactly where the layout has it ---------- */
-.logo { position: absolute; left: 61.776%; top: 5.815%; width: 30.87%; height: auto; display: block; }
+/* Brush stroke under the year, painted from left to right. */
+.stroke {
+  position: absolute; left: 43.4cqw; top: 25.1cqw; width: 22cqw; overflow: visible;
+  clip-path: inset(-10% 100% -10% 0); transition: clip-path 350ms ease;
+}
+.stroke.on { clip-path: inset(-10% 0 -10% 0); transition: clip-path 900ms var(--ease-out); }
+
+/* ---------- Logo ---------- */
+.logo { position: absolute; right: 2.6%; top: 5.2%; width: 25%; height: auto; display: block; }
 
 /* ---------- Idle life ---------- */
 .specks-0 { animation: drift 38s ease-in-out infinite alternate; }
@@ -47,9 +52,9 @@ body { display: grid; place-items: center; font-family: Montserrat, system-ui, s
 
 /* ---------- QR card ---------- */
 .qr-card {
-  position: absolute; right: 2.6%; bottom: 4.2%; width: 35.4%;
-  display: grid; grid-template-columns: 1fr 17cqw; gap: 1.5cqw;
-  padding: 1.2cqw; background: #fff; border: 0.21cqw solid var(--ink);
+  position: absolute; right: 2.6%; bottom: 4.6%; width: 31.4%;
+  display: grid; grid-template-columns: 1fr 15cqw; gap: 1.2cqw;
+  padding: 1.05cqw; background: #fff; border: 0.21cqw solid var(--ink);
 }
 .card-text { display: flex; flex-direction: column; min-width: 0; }
 .eyebrow { font-size: 0.8cqw; font-weight: 600; display: flex; align-items: center; gap: 0.5cqw; }
@@ -57,10 +62,10 @@ body { display: grid; place-items: center; font-family: Montserrat, system-ui, s
 .live[data-status="live"] { background: #2DB928; }
 .qr { width: 100%; aspect-ratio: 1; }
 .qr svg { width: 100%; height: 100%; display: block; }
-.qr-card h1 { font-size: 1.42cqw; font-weight: 700; line-height: 1.18; letter-spacing: -0.015em; margin-top: 0.7cqw; text-wrap: balance; }
-.steps { list-style: none; padding: 0; display: grid; gap: 0.5cqw; margin-top: 1.1cqw; }
-.steps li { display: flex; align-items: center; gap: 0.6cqw; font-size: 0.95cqw; font-weight: 600; }
-.steps b { width: 1.6cqw; height: 1.6cqw; border-radius: 50%; background: var(--orange); display: grid; place-items: center; font-size: 0.82cqw; font-weight: 700; flex: none; }
+.qr-card h1 { font-size: 1.3cqw; font-weight: 700; line-height: 1.18; letter-spacing: -0.015em; margin-top: 0.7cqw; text-wrap: balance; }
+.steps { list-style: none; padding: 0; display: grid; gap: 0.42cqw; margin-top: 0.9cqw; }
+.steps li { display: flex; align-items: center; gap: 0.5cqw; font-size: 0.86cqw; font-weight: 600; }
+.steps b { width: 1.45cqw; height: 1.45cqw; border-radius: 50%; background: var(--orange); display: grid; place-items: center; font-size: 0.82cqw; font-weight: 700; flex: none; }
 .count { margin-top: auto; }
 .count p { font-size: 0.8cqw; margin-top: 0.4cqw; font-variant-numeric: tabular-nums; }
 .bar { height: 0.36cqw; background: #E9EEEE; overflow: hidden; }

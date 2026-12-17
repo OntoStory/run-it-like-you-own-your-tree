@@ -1,45 +1,52 @@
-// The big kinetic title. Two columns, read one after the other: left of the
-// tree, then right of it, so the tree never covers the question.
+// The big kinetic title: one block beside the tree.
 // Letters rise from behind an invisible line, hold, then slide out upwards.
 
 export const PHRASES = [
-  { cols: [['What', 'is your', 'wish'], ['', '', 'for 2027?']], hold: 13000, question: true },
-  { cols: [['Draw', 'or', 'write'], ['', '', 'your wish']], hold: 3500 },
+  { lines: ['What is', 'your wish', 'for 2027?'], hold: 13000, question: true },
+  { lines: ['Draw', 'or write', 'your wish'], hold: 3500 },
 ];
 
 const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 const EASE_IN_OUT = 'cubic-bezier(0.77, 0, 0.175, 1)';
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
-export function createTitle(root, { onQuestion } = {}) {
+export function createTitle(root, { onQuestion, onLeave } = {}) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let chars = [], index = -1, chain = Promise.resolve(), timer = null, version = 0;
 
-  function build(cols) {
+  function build(lines) {
     root.innerHTML = '';
-    root.classList.toggle('big', Math.max(...cols.map(c => c.length)) < 3);
     chars = [];
-    cols.forEach((words, col) => {
-      words.forEach((text, row) => {
-        const cell = document.createElement('div');
-        cell.className = 'cell';
-        cell.style.gridArea = `${row + 1} / ${col + 1}`;
-        const line = document.createElement('div');
-        line.className = 'line';
-        for (const c of text) {
-          const s = document.createElement('span');
-          if (c === ' ') s.className = 'sp';
-          else { s.className = 'ch'; s.textContent = c; chars.push(s); }
-          line.appendChild(s);
+    for (const text of lines) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      const line = document.createElement('div');
+      line.className = 'line';
+      for (const c of text) {
+        const s = document.createElement('span');
+        if (c === ' ') s.className = 'sp';
+        else {
+          s.className = 'ch';
+          s.textContent = c;
+          chars.push(s);
         }
-        cell.appendChild(line);
-        root.appendChild(cell);
-        // Shrink only this part if it would run into the tree or the logo.
-        const over = line.scrollWidth / cell.clientWidth;
-        if (over > 1) line.style.fontSize = (0.98 / over).toFixed(3) + 'em';
-      });
-    });
-    root.setAttribute('aria-label', cols.flat().filter(Boolean).join(' '));
+        line.appendChild(s);
+      }
+      cell.appendChild(line);
+      root.appendChild(cell);
+      // Shrink only this line if it would run into the logo (long names).
+      const over = line.scrollWidth / cell.clientWidth;
+      if (over > 1) line.style.fontSize = (0.98 / over).toFixed(3) + 'em';
+    }
+    root.setAttribute('aria-label', lines.join(' '));
+  }
+
+  // While the question stands, a soft wave runs through the letters now and then.
+  function wave() {
+    if (reduced) return;
+    chars.forEach((c, i) => c.animate([
+      { transform: 'translateY(0)' }, { transform: 'translateY(-7%)' }, { transform: 'translateY(0)' },
+    ], { duration: 900, delay: i * 45, easing: 'ease-in-out' }));
   }
 
   function enter() {
@@ -59,8 +66,8 @@ export function createTitle(root, { onQuestion } = {}) {
     ], { duration: 480, delay: i * 12, easing: EASE_IN_OUT, fill: 'forwards' }).finished));
   }
 
-  function show(cols) {
-    chain = chain.then(async () => { await exit(); build(cols); await enter(); });
+  function show(lines) {
+    chain = chain.then(async () => { onLeave?.(); await exit(); build(lines); await enter(); });
     return chain;
   }
 
@@ -69,19 +76,23 @@ export function createTitle(root, { onQuestion } = {}) {
     const v = ++version;
     index = (index + 1) % PHRASES.length;
     const p = PHRASES[index];
-    show(p.cols).then(() => {
-      if (p.question) onQuestion?.();
-      if (v === version) timer = setTimeout(loop, p.hold);
+    show(p.lines).then(() => {
+      if (v !== version) return;
+      if (p.question) {
+        onQuestion?.();
+        for (const t of [5000, 9000]) setTimeout(() => { if (v === version) wave(); }, t);
+      }
+      timer = setTimeout(loop, p.hold);
     });
   }
 
   return {
     start: loop,
     // Interrupt the cycle for a moment (e.g. "Thank you, Anna!"), then return to the question.
-    async moment(cols, hold = 4200) {
+    async moment(lines, hold = 4200) {
       clearTimeout(timer);
       const v = ++version;
-      await show(cols);
+      await show(lines);
       await wait(hold);
       if (v === version) { index = -1; loop(); }
     },

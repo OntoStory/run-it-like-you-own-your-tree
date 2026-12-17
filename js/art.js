@@ -16,7 +16,7 @@ export function buildBackground(svg) {
   el('polygon', { points: '1685.8,0 0,710.6 0,1080 134.7,1080 1920,327.5 1920,0', fill: '#000' }, svg);
   let seed = 11; // deterministic, so the specks never jump
   const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-  const clusters = [[110, 560, C.orange, 9], [90, 880, C.green, 9], [760, 560, C.orange, 8]];
+  const clusters = [[120, 420, C.orange, 9], [1090, 960, C.green, 9], [1010, 640, C.orange, 8]];
   clusters.forEach(([cx, cy, color, n], k) => {
     const g = el('g', { class: 'specks specks-' + (k % 2), fill: color }, svg);
     for (let i = 0; i < n; i++) {
@@ -26,12 +26,17 @@ export function buildBackground(svg) {
   });
 }
 
+// The trees are the main thing: full height, on the left, with the title beside them.
+export const SCENE = { s: 1, x: -205, y: 0 };
+export const onScreen = (b) => ({ ...b, x: b.x * SCENE.s + SCENE.x, y: b.y * SCENE.s + SCENE.y, r: b.r * SCENE.s });
+
 export function buildScene(svg) {
-  el('g', {}, svg).innerHTML = TREES;
-  const star = el('g', { class: 'star' }, svg);
+  const all = el('g', { transform: `translate(${SCENE.x} ${SCENE.y}) scale(${SCENE.s})` }, svg);
+  el('g', {}, all).innerHTML = TREES;
+  const star = el('g', { class: 'star' }, all);
   star.innerHTML = STAR;
 
-  const layer = el('g', { class: 'baubles' }, svg);
+  const layer = el('g', { class: 'baubles' }, all);
   const nodes = {};
   for (const b of BAUBLES) {
     const g = el('g', { class: 'bauble', 'data-id': b.id, transform: `translate(${b.x} ${b.y})` }, layer);

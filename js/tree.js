@@ -1,20 +1,23 @@
 import { BAUBLES, SLOTS, Store, COLORS, QUESTION, screenTopic, listenForBaubles } from './shared.js';
-import { buildBackground, buildScene, el } from './art.js';
+import { buildBackground, buildScene, onScreen, el } from './art.js';
 import { createTitle } from './title.js';
 
 buildBackground(document.getElementById('bg'));
 const { nodes, fx } = buildScene(document.getElementById('scene'));
-const byId = Object.fromEntries(BAUBLES.map(b => [b.id, b]));
+const GROW = 1.19; // a guest's bauble is bigger than the plain one it replaces
+const byId = Object.fromEntries(BAUBLES.map(b => [b.id, { ...b, r: b.r * GROW }]));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 const EASE_IN_OUT = 'cubic-bezier(0.65, 0, 0.35, 1)';
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
 // ---------- Title + logo ----------
-const logo = document.getElementById('logo');
+const logo = document.getElementById('logo'), stroke = document.getElementById('stroke');
 const title = createTitle(document.getElementById('title'), {
-  // The logo answers the question with a small nudge, like a stamp.
+  // A brush stroke underlines the year, and the logo answers with a small nudge, like a stamp.
+  onLeave() { stroke?.classList.remove('on'); },
   onQuestion() {
+    stroke?.classList.add('on');
     if (!reduced) logo.animate([
       { transform: 'scale(1) rotate(0)' },
       { transform: 'scale(1.045) rotate(-1.2deg)', offset: 0.3 },
@@ -103,15 +106,15 @@ function burst(b) {
 }
 
 // ---------- Arrival: falls in from above, shows itself, then settles in its spot ----------
-const SHOW = { x: 960, y: 450, r: 140 }; // between the two trees and the logo
+const SHOW = { x: 1085, y: 800, r: 150 }; // the free space under the title
 let waiting = 0; // baubles still in the queue
 
 async function arrive(id, data) {
-  const b = byId[id];
-  if (!b || !data) return;
+  if (!byId[id] || !data) return;
+  const b = onScreen(byId[id]);
   // When many arrive at once, each one takes less time so nobody waits long.
   const pace = waiting >= 6 ? 0.55 : waiting >= 3 ? 0.75 : 1;
-  title.moment(data.name ? [['Thank', 'you,'], [data.name + '!']] : [['Thank', 'you!']], 4800 * pace);
+  title.moment(data.name ? ['Thank you,', data.name + '!'] : ['Thank', 'you!'], 4800 * pace);
 
   if (reduced) {
     setDrawing(id, data.img, data.color);
@@ -173,7 +176,7 @@ Store.subscribe(msg => {
   else renderAll();
 });
 
-// Baubles sent from real phones (scanned QR code) arrive through the relay.
+// Baubles sent from real phones (scanned QR code) arrive through the database.
 const live = document.getElementById('live');
 listenForBaubles(topic, ({ img, name, color, by }) => {
   enqueue(Store.place(img, name, color, by));
